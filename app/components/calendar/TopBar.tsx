@@ -87,8 +87,13 @@ export function TopBar({
           </button>
         )}
 
-        <div className="flex items-center h-10 border border-border rounded-full px-4 shadow-xs">
-          <h1 className="text-foreground font-bold text-sm tracking-tight uppercase">
+        {/* No computador a largura é fixa (cabe "SETEMBRO 2026"), para as setas não saltarem ao mudar de mês. */}
+        <div
+          className={`flex items-center h-10 border border-border rounded-full px-4 shadow-xs ${
+            onPrevMonth ? "w-40 justify-center" : ""
+          }`}
+        >
+          <h1 className="text-foreground font-bold text-sm tracking-tight uppercase tabular-nums whitespace-nowrap">
             {monthName} {year}
           </h1>
         </div>
