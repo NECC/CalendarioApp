@@ -2,6 +2,7 @@
 // O calendário (/calendario) só abre na app instalada.
 import { InstallButton } from "@/app/components/InstallButton";
 import { DESKTOP_CHECK, INSTALLED_CHECK } from "@/lib/device";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Corre antes de a página aparecer:
 // - no computador, vai para o calendário do computador (sem estrelas nem instalação);
@@ -13,6 +14,27 @@ if (${DESKTOP_CHECK}) location.replace("/computador" + location.search);
 else if (${INSTALLED_CHECK}) location.replace("/calendario" + location.search);
 addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__installPrompt = e; });
 `;
+
+// Dados estruturados para o Google: o nome do site nos resultados e o logótipo.
+// https://developers.google.com/search/docs/appearance/site-names
+const JSON_LD = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: ["NECC Calendário", "NECCalendário"],
+    url: `${SITE_URL}/`,
+    description: SITE_DESCRIPTION,
+    inLanguage: "pt-PT",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "NECC",
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/icons/necc-icon-512.png`,
+  },
+]).replace(/</g, "\\u003c");
 
 const FEATURES = [
   {
@@ -42,12 +64,13 @@ export default function Home() {
     // O resto da app nunca faz scroll (ver globals.css), mas esta página sim.
     <main className="h-dvh overflow-y-auto">
       <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
 
       <div className="mx-auto max-w-2xl px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
         <header className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/necc-icon-192.png" alt="" className="w-10 h-10 rounded-xl" />
-          <span className="font-bold text-lg">NECC Calendário</span>
+          <span className="font-bold text-lg">{SITE_NAME}</span>
         </header>
 
         <section className="pt-14 pb-12 flex flex-col items-center text-center">

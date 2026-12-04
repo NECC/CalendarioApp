@@ -7,7 +7,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "NECC Calendário · Testes e entregas de LCC (UMinho)",
+  title: `${SITE_NAME} · Testes e entregas de LCC (UMinho)`,
   description: SITE_DESCRIPTION,
   keywords: [
     "NECC",

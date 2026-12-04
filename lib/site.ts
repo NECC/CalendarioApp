@@ -8,7 +8,7 @@ export const SITE_URL = (
     : "https://calendario-app-blond-nine.vercel.app")
 ).replace(/\/$/, "");
 
-export const SITE_NAME = "NECC Calendário";
+export const SITE_NAME = "Calendário NECC";
 export const SITE_DESCRIPTION =
   "Calendário de testes, entregas e apresentações de Ciências da Computação (LCC) da Universidade do Minho, feito pelo NECC. Filtra pelas tuas UCs e recebe avisos antes dos testes.";
 
