@@ -22,7 +22,7 @@ const JSON_LD = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    alternateName: ["NECC Calendário", "NECCalendário"],
+    alternateName: ["Calendário NECC", "NECCalendário"],
     url: `${SITE_URL}/`,
     description: SITE_DESCRIPTION,
     inLanguage: "pt-PT",
