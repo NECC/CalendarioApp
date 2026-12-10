@@ -20,7 +20,14 @@ export const metadata: Metadata = {
     "UMinho",
   ],
   alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
+  // Sem miniatura nos resultados do Google: o resultado fica só com o ícone e o nome
+  // do site à esquerda, sem a imagem grande à direita.
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "none",
+    googleBot: { index: true, follow: true, "max-image-preview": "none" },
+  },
   openGraph: {
     type: "website",
     locale: "pt_PT",
@@ -49,7 +56,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: [{ url: "/icons/necc-icon-192.png", sizes: "192x192", type: "image/png" }],
+    // Ícone da tab do browser (e do Google), com fundo transparente. O app/favicon.ico
+    // tem a mesma imagem em 16, 32 e 48px.
+    icon: [{ url: "/icons/favicon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/icons/apple-touch-icon-180.png", sizes: "180x180" }],
   },
   formatDetection: { telephone: false },

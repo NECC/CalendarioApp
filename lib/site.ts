@@ -10,7 +10,8 @@ export const SITE_URL = (
 
 export const SITE_NAME = "NECC Calendário";
 export const SITE_DESCRIPTION =
-  "Calendário de testes, entregas e apresentações de Ciências da Computação (LCC) da Universidade do Minho, feito pelo NECC. Filtra pelas tuas UCs e recebe avisos antes dos testes.";
+  // Curta (menos de ~155 caracteres) para o Google a mostrar inteira nos resultados.
+  "Calendário de testes, entregas e apresentações de LCC da Universidade do Minho, feito pelo NECC. Filtra pelas tuas UCs e recebe avisos antes dos testes.";
 
 /** Repositório do NECC com o material das UCs, aberto a partir do calendário no computador. */
 const MATERIAL_URL = "https://github.com/NECC/Material-Do-Curso";
