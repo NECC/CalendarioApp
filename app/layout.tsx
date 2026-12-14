@@ -6,8 +6,11 @@ import { Haptics } from "@/app/components/Haptics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: SITE_NAME,
+  // metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Calendário NECC",
+    template: "%s | Calendário NECC",
+  },
   description: SITE_DESCRIPTION,
   keywords: [
     "NECC",
