@@ -1,5 +1,5 @@
 "use client";
-// Grelha do mês: cada dia mostra os seus eventos no telemóvel e pontos coloridos no computador.
+// Grelha do mês: cada dia mostra o número e uma etiqueta por cada evento.
 import { memo, useMemo } from "react";
 import { StarIcon } from "@/app/components/icons";
 import { eventRowStyle, getCategoryColor } from "@/lib/category-colors";
@@ -19,11 +19,8 @@ interface MonthGridProps {
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-// No telemóvel o dia ocupa a célula toda; no computador é um círculo que cresce com a altura (até 4rem)
-const DAY_BOX = "relative h-full w-full";
-const DAY_BOX_LARGE = "relative h-full max-h-16 aspect-square";
-
 const MAX_LABELS = 2;
+const MAX_LABELS_LARGE = 3;
 
 export const MonthGrid = memo(function MonthGrid({
   date,
@@ -47,20 +44,6 @@ export const MonthGrid = memo(function MonthGrid({
     });
     return { cells, weeks };
   }, [year, month]);
-
-  // Categorias de cada dia, no máximo 3 pontos.
-  const categoriesByDay = useMemo(() => {
-    const map = new Map<string, string[]>();
-    for (const event of events) {
-      const key = dayKey(new Date(event.startTimestampnz));
-      const list = map.get(key) ?? [];
-      if (!list.includes(event.category) && list.length < 3) {
-        list.push(event.category);
-      }
-      map.set(key, list);
-    }
-    return map;
-  }, [events]);
 
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
@@ -110,10 +93,10 @@ export const MonthGrid = memo(function MonthGrid({
 
           const isToday = isSameDay(cellDate, today);
           const isSelected = isSameDay(cellDate, selectedDate);
-          const categories = categoriesByDay.get(dayKey(cellDate)) ?? [];
           const dayEvents = eventsByDay.get(dayKey(cellDate)) ?? [];
+          const maxLabels = large ? MAX_LABELS_LARGE : MAX_LABELS;
           const labels =
-            dayEvents.length > MAX_LABELS ? dayEvents.slice(0, MAX_LABELS - 1) : dayEvents;
+            dayEvents.length > maxLabels ? dayEvents.slice(0, maxLabels - 1) : dayEvents;
           const dayStyle = isSelected
             ? "bg-foreground/15 text-foreground shadow-sm"
             : isToday
@@ -121,73 +104,56 @@ export const MonthGrid = memo(function MonthGrid({
               : "text-foreground";
 
           return (
-            <div
-              key={`day-${day}`}
-              className="min-h-0 flex items-center justify-center"
-            >
-              <div className={large ? DAY_BOX_LARGE : DAY_BOX}>
-                <button
-                  onClick={() => onSelectDate(cellDate)}
-                  aria-pressed={isSelected}
-                  aria-current={isToday ? "date" : undefined}
-                  aria-label={cellDate.toLocaleDateString("pt-PT", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                  className={`w-full h-full flex items-center transition-all active:scale-95 ${
-                    large
-                      ? `justify-center rounded-full text-base font-semibold ${dayStyle}`
-                      : "flex-col gap-0.5 pt-0.5 px-0.5 overflow-hidden rounded-xl"
-                  }`}
+            <div key={`day-${day}`} className="relative min-h-0">
+              <button
+                onClick={() => onSelectDate(cellDate)}
+                aria-pressed={isSelected}
+                aria-current={isToday ? "date" : undefined}
+                aria-label={cellDate.toLocaleDateString("pt-PT", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+                className={`w-full h-full flex flex-col items-center overflow-hidden rounded-xl transition-all active:scale-95 ${
+                  large ? "gap-1 pt-1 px-1" : "gap-0.5 pt-0.5 px-0.5"
+                }`}
+              >
+                <span
+                  className={`shrink-0 flex items-center justify-center rounded-full font-semibold ${
+                    large ? "w-8 h-8 text-base" : "w-6 h-6 text-sm"
+                  } ${dayStyle}`}
                 >
-                  {large ? (
-                    day
-                  ) : (
-                    <>
-                      <span
-                        className={`w-6 h-6 shrink-0 flex items-center justify-center rounded-full text-sm font-semibold ${dayStyle}`}
-                      >
-                        {day}
-                      </span>
-                      {labels.map((event) => (
-                        <span
-                          key={event.id}
-                          className="w-full shrink-0 truncate rounded px-1 text-[10px] font-semibold leading-3"
-                          style={eventRowStyle(getCategoryColor(event.category))}
-                        >
-                          {event.subject ?? event.title}
-                        </span>
-                      ))}
-                      {labels.length < dayEvents.length && (
-                        <span className="shrink-0 text-[10px] font-semibold leading-3 text-foreground/60">
-                          +{dayEvents.length - labels.length}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </button>
-
-                {starredDays.has(dayKey(cellDate)) && (
-                  <StarIcon
-                    className="absolute -top-0.5 -right-0.5 w-3 h-3 text-amber-400 pointer-events-none"
-                    filled
-                    outlined={false}
-                  />
+                  {day}
+                </span>
+                {labels.map((event) => (
+                  <span
+                    key={event.id}
+                    className={`w-full shrink-0 truncate rounded px-1 font-semibold ${
+                      large ? "text-xs leading-4" : "text-[10px] leading-3"
+                    }`}
+                    style={eventRowStyle(getCategoryColor(event.category))}
+                  >
+                    {event.subject ?? event.title}
+                  </span>
+                ))}
+                {labels.length < dayEvents.length && (
+                  <span
+                    className={`shrink-0 font-semibold text-foreground/60 ${
+                      large ? "text-xs leading-4" : "text-[10px] leading-3"
+                    }`}
+                  >
+                    +{dayEvents.length - labels.length}
+                  </span>
                 )}
+              </button>
 
-                {large && categories.length > 0 && (
-                  <div className="absolute bottom-1 left-0 right-0 flex gap-0.5 items-center justify-center pointer-events-none">
-                    {categories.map((cat) => (
-                      <div
-                        key={cat}
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: getCategoryColor(cat) }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
+              {starredDays.has(dayKey(cellDate)) && (
+                <StarIcon
+                  className="absolute -top-0.5 -right-0.5 w-3 h-3 text-amber-400 pointer-events-none"
+                  filled
+                  outlined={false}
+                />
+              )}
             </div>
           );
         })}
