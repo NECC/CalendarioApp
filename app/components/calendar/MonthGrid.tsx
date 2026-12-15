@@ -1,8 +1,8 @@
 "use client";
-// Grelha do mês: um círculo por dia, com pontos coloridos nos dias com eventos.
+// Grelha do mês: cada dia mostra os seus eventos no telemóvel e pontos coloridos no computador.
 import { memo, useMemo } from "react";
 import { StarIcon } from "@/app/components/icons";
-import { getCategoryColor } from "@/lib/category-colors";
+import { eventRowStyle, getCategoryColor } from "@/lib/category-colors";
 import { dayKey, isSameDay } from "@/lib/date-utils";
 import type { CalendarEvent } from "@/types/calendar";
 
@@ -19,9 +19,11 @@ interface MonthGridProps {
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-// Cada dia é um círculo que cresce com a altura disponível (até 2.75rem, ou 4rem no computador)
-const DAY_BOX = "relative h-full max-h-11 aspect-square";
+// No telemóvel o dia ocupa a célula toda; no computador é um círculo que cresce com a altura (até 4rem)
+const DAY_BOX = "relative h-full w-full";
 const DAY_BOX_LARGE = "relative h-full max-h-16 aspect-square";
+
+const MAX_LABELS = 2;
 
 export const MonthGrid = memo(function MonthGrid({
   date,
@@ -55,6 +57,17 @@ export const MonthGrid = memo(function MonthGrid({
       if (!list.includes(event.category) && list.length < 3) {
         list.push(event.category);
       }
+      map.set(key, list);
+    }
+    return map;
+  }, [events]);
+
+  const eventsByDay = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    for (const event of events) {
+      const key = dayKey(new Date(event.startTimestampnz));
+      const list = map.get(key) ?? [];
+      list.push(event);
       map.set(key, list);
     }
     return map;
@@ -98,6 +111,14 @@ export const MonthGrid = memo(function MonthGrid({
           const isToday = isSameDay(cellDate, today);
           const isSelected = isSameDay(cellDate, selectedDate);
           const categories = categoriesByDay.get(dayKey(cellDate)) ?? [];
+          const dayEvents = eventsByDay.get(dayKey(cellDate)) ?? [];
+          const labels =
+            dayEvents.length > MAX_LABELS ? dayEvents.slice(0, MAX_LABELS - 1) : dayEvents;
+          const dayStyle = isSelected
+            ? "bg-foreground/15 text-foreground shadow-sm"
+            : isToday
+              ? "bg-accent/15 text-accent border border-accent/30"
+              : "text-foreground";
 
           return (
             <div
@@ -114,15 +135,37 @@ export const MonthGrid = memo(function MonthGrid({
                     month: "long",
                     year: "numeric",
                   })}
-                  className={`w-full h-full flex items-center justify-center rounded-full ${large ? "text-base" : "text-sm"} font-semibold transition-all active:scale-95 ${
-                    isSelected
-                      ? "bg-foreground/15 text-foreground shadow-sm"
-                      : isToday
-                        ? "bg-accent/15 text-accent border border-accent/30"
-                        : "text-foreground"
+                  className={`w-full h-full flex items-center transition-all active:scale-95 ${
+                    large
+                      ? `justify-center rounded-full text-base font-semibold ${dayStyle}`
+                      : "flex-col gap-0.5 pt-0.5 px-0.5 overflow-hidden rounded-xl"
                   }`}
                 >
-                  {day}
+                  {large ? (
+                    day
+                  ) : (
+                    <>
+                      <span
+                        className={`w-6 h-6 shrink-0 flex items-center justify-center rounded-full text-sm font-semibold ${dayStyle}`}
+                      >
+                        {day}
+                      </span>
+                      {labels.map((event) => (
+                        <span
+                          key={event.id}
+                          className="w-full shrink-0 truncate rounded px-1 text-[10px] font-semibold leading-3"
+                          style={eventRowStyle(getCategoryColor(event.category))}
+                        >
+                          {event.subject ?? event.title}
+                        </span>
+                      ))}
+                      {labels.length < dayEvents.length && (
+                        <span className="shrink-0 text-[10px] font-semibold leading-3 text-foreground/60">
+                          +{dayEvents.length - labels.length}
+                        </span>
+                      )}
+                    </>
+                  )}
                 </button>
 
                 {starredDays.has(dayKey(cellDate)) && (
@@ -133,7 +176,7 @@ export const MonthGrid = memo(function MonthGrid({
                   />
                 )}
 
-                {categories.length > 0 && (
+                {large && categories.length > 0 && (
                   <div className="absolute bottom-1 left-0 right-0 flex gap-0.5 items-center justify-center pointer-events-none">
                     {categories.map((cat) => (
                       <div
