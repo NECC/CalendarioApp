@@ -30,6 +30,10 @@ const RAW_DATA: Record<string, RawItem[]> = {
     { subject: "LP-I", day: "2027-01-03", type: "Entrega" },
     { subject: "Álgebra Linear CC", day: "2027-01-04", type: "Teste" },
     { subject: "PF", day: "2027-01-08", type: "Teste" },
+    { subject: "Cálculo", day: "2027-01-19", type: "Exame" },
+    { subject: "TFM", day: "2027-01-21", type: "Exame" },
+    { subject: "Álgebra Linear CC", day: "2027-01-25", type: "Exame" },
+    { subject: "PF", day: "2027-01-29", type: "Exame" },
   ],
   ano2: [
     { subject: "Lógica CC", day: "2026-11-02", type: "Teste" },
@@ -41,6 +45,11 @@ const RAW_DATA: Record<string, RawItem[]> = {
     { subject: "SCR", day: "2026-12-18", type: "Teste" },
     { subject: "Análise Numérica", day: "2027-01-05", type: "Teste" },
     { subject: "AeC", day: "2027-01-07", type: "Teste" },
+    { subject: "Álgebra", day: "2027-01-18", type: "Exame" },
+    { subject: "Análise Numérica", day: "2027-01-20", type: "Exame" },
+    { subject: "SCR", day: "2027-01-22", type: "Exame" },
+    { subject: "Lógica CC", day: "2027-01-26", type: "Exame" },
+    { subject: "AeC", day: "2027-01-28", type: "Exame" },
   ],
   ano3: [
     { subject: "LC", day: "2026-10-07", type: "Apresentação" },
@@ -57,7 +66,13 @@ const RAW_DATA: Record<string, RawItem[]> = {
     { subject: "CC", day: "2026-12-17", type: "Teste" },
     { subject: "LC", day: "2027-01-04", type: "Apresentação" },
     { subject: "PLC", day: "2027-01-06", type: "Teste" },
-    { subject: "TNC", day: "2027-01-08", type: "Teste" }
+    { subject: "TNC", day: "2027-01-08", type: "Teste" },
+    { subject: "PLC", day: "2027-01-19", type: "Exame" },
+    { subject: "TNC", day: "2027-01-21", type: "Exame" },
+    { subject: "CP", day: "2027-01-22", type: "Exame" },
+    { subject: "Estatística", day: "2027-01-25", type: "Exame" },
+    { subject: "LC", day: "2027-01-27", type: "Exame" },
+    { subject: "CC", day: "2027-01-29", type: "Exame" },
   ],
   eventos: [
     { subject: "LIP", day: "2026-09-16", type: "Instalar Linux" },
